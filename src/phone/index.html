@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>beomkey 핸드폰 승인</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./phone.css" />
+    <script type="module" src="./phone.ts"></script>
+  </head>
+  <body>
+    <main>
+      <svg class="wm" viewBox="0 0 344 88" role="img" aria-label="beomkey">
+        <rect class="paper" x="202" y="2" width="140" height="84" />
+        <rect class="ink" width="204" height="88" />
+        <text class="paper" x="102" y="60" text-anchor="middle">beom</text>
+        <text class="ink" x="272" y="60" text-anchor="middle">key</text>
+      </svg>
+      <h1 id="title">핸드폰으로 승인하기</h1>
+      <div id="ask">
+        <ol>
+          <li>핸드폰의 <b>블루투스</b>를 켭니다.</li>
+          <li>아래 단추를 누르고, 화면에 나오는 <b>QR</b>을 핸드폰 카메라로 찍습니다.</li>
+          <li id="last">핸드폰에서 지문이나 얼굴로 승인합니다.</li>
+        </ol>
+        <p id="problem" role="alert" hidden></p>
+        <button type="button" class="btn" data-size="lg" id="approve">핸드폰으로 승인</button>
+      </div>
+      <p id="done" role="status" hidden></p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "name": "beomkey",
+  "version": "1.0.0",
+  "description": "서버 없이 암호화된 파일 하나로 쓰는 사내 비밀번호 관리 프로그램. 비밀번호와 핸드폰 승인이 둘 다 있어야 열립니다.",
+  "license": "MIT",
+  "author": "beomkey contributors",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "electron-vite build && electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "e2e": "electron-vite build && node --test --test-concurrency=1 test/e2e/app.test.ts",
+    "licenses": "node scripts/licenses.mjs",
+    "dist": "electron-vite build && electron-builder --publish never"
+  },
+  "dependencies": {
+    "@zxcvbn-ts/core": "4.3.0",
+    "@zxcvbn-ts/language-common": "4.2.0",
+    "libsodium-wrappers-sumo": "0.8.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@fontsource/d2coding": "5.2.1",
+    "@fontsource/hahmlet": "5.3.1",
+    "@fontsource/noto-sans-kr": "5.3.2",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.1",
+    "playwright-core": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

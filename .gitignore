@@ -1,0 +1,10 @@
+node_modules/
+out/
+release/
+.beom/
+*.log
+.DS_Store
+Thumbs.db
+
+# 실제 보관 파일은 저장소에 올리지 않는다
+*.beomkey

@@ -1,0 +1,211 @@
+/* 색·글꼴·간격은 여기에만 적고 다른 곳에서는 이 이름으로만 쓴다. */
+:root {
+  /* 바탕은 차가운 기운의 옅은 종이색, 흰색은 적는 칸(목록·내용 칸·입력칸)이 맡는다 */
+  --c-bg: #f6fbfa;
+  --c-surface: #ffffff;
+  --c-surface-2: #eef3f1;
+  --c-text: #161c1a;
+  --c-text-2: #565d5a;
+  --c-line-control: #848b88;
+  --c-line-strong: #babfbd;
+
+  /* 초록 글자는 누를 수 있는 것에만 쓴다 */
+  --c-accent-solid: #008660;
+  --c-accent-text: #006548;
+  --c-accent-line: #99e8c5;
+  --c-accent-soft: #d8f9e9;
+  --c-on-accent: #ffffff;
+  /* 초록 면의 무게는 세 단계: 칸 이름(head) < 지금 고른 것(pick) < 지금 할 일(채운 단추 하나) */
+  --c-head: color-mix(in oklab, var(--c-accent-soft) 62%, var(--c-surface-2));
+  --c-pick: color-mix(in oklab, var(--c-accent-line) 62%, var(--c-surface));
+  /* 안쪽 선은 회색이 아니라 같은 잉크를 옅게 찍은 색 */
+  --c-line: color-mix(in oklab, var(--c-accent-solid) 40%, var(--c-surface));
+  --c-line-btn: color-mix(in oklab, var(--c-accent-solid) 64%, var(--c-surface));
+
+  --c-danger-solid: #ca3732;
+  --c-danger-text: #a00e14;
+  --c-danger-soft: #ffebe8;
+  --c-danger-line: color-mix(in oklab, var(--c-danger-solid) 64%, var(--c-surface));
+  --c-shade: rgb(22 28 26 / 0.42);
+
+  /* 제목 명조 하나, 나머지 고딕 하나, 비밀번호 고정폭 하나 */
+  --font-display: 'Hahmlet', 'Nanum Myeongjo', AppleMyungjo, Batang, serif;
+  --font-ui: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --font-mono: 'D2Coding', Consolas, Menlo, monospace;
+  --fs-2: 13px;
+  --fs-3: 15px;
+  --fs-5: 18px;
+  --fs-6: 22px;
+  --fs-7: 28px;
+  --fs-8: 36px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+
+  /* 간격 (4배수) */
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-16: 64px;
+
+  /* 선은 두 가지뿐: 바깥 굵은 선, 안쪽 보통 선 */
+  --rule-out: 3px solid var(--c-accent-solid);
+  --rule-in: 1px solid var(--c-line);
+
+  --control-h: 44px;
+  --name-w: 164px;
+  --edge: 28px;
+  --dur: 150ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ── 디자인 시스템의 나머지 이름. 지금 화면은 쓰지 않지만 새 화면이 같은 값으로 쓰도록 시안과 똑같이 둔다 ── */
+  --c-text-3: #7b827f;
+  /* 초록이 두 가지로 갈리지 않게 성공 색은 강조색과 같다 */
+  --c-success-soft: var(--c-accent-soft);
+  --c-success-line: var(--c-accent-line);
+  --c-success-solid: var(--c-accent-solid);
+  --c-success-text: var(--c-accent-text);
+  --c-on-success: #ffffff;
+  --c-warning-soft: #ffedd6;
+  --c-warning-line: #f8cc8f;
+  --c-warning-solid: #9c6900;
+  --c-warning-text: #744c00;
+  --c-on-warning: #ffffff;
+  --c-on-danger: #ffffff;
+  --fs-1: 12px;
+  --fs-4: 17px;
+  --fs-9: 48px;
+  --fs-10: clamp(52px, 8vw, 96px);
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --lh-tight: 1.25;
+  --lh-base: 1.55;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-12: 48px;
+  --r-1: 0px;
+  --r-2: 0px;
+  --r-3: 0px;
+  --r-full: 999px;
+  --shadow-1: none;
+  --shadow-2: 0 6px 16px -4px rgba(22,28,26,0.14);
+  --wash: rgba(0,0,0,.07);
+  --row-h: 56px;
+
+  /* 시안의 부품 묶음이 읽는 이름. 위 색을 가리키기만 한다 */
+  --background: var(--c-bg);
+  --foreground: var(--c-text);
+  --card: var(--c-surface);
+  --card-foreground: var(--c-text);
+  --popover: var(--c-surface);
+  --popover-foreground: var(--c-text);
+  --primary: var(--c-accent-solid);
+  --primary-foreground: var(--c-on-accent);
+  --secondary: var(--c-surface-2);
+  --secondary-foreground: var(--c-text);
+  --muted: var(--c-surface-2);
+  --muted-foreground: var(--c-text-2);
+  --accent: var(--c-accent-soft);
+  --accent-foreground: var(--c-accent-text);
+  --destructive: var(--c-danger-solid);
+  --border: var(--c-line);
+  --input: var(--c-line-control);
+  --ring: var(--c-accent-solid);
+  --chart-1: var(--c-accent-solid);
+  --chart-2: var(--c-success-solid);
+  --chart-3: var(--c-warning-solid);
+  --chart-4: var(--c-danger-solid);
+  --chart-5: var(--c-text-3);
+  --sidebar: var(--c-surface);
+  --sidebar-foreground: var(--c-text);
+  --sidebar-primary: var(--c-accent-solid);
+  --sidebar-primary-foreground: var(--c-on-accent);
+  --sidebar-accent: var(--c-accent-soft);
+  --sidebar-accent-foreground: var(--c-accent-text);
+  --sidebar-border: var(--c-line);
+  --sidebar-ring: var(--c-accent-line);
+  --font-sans: var(--font-ui);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font: var(--fw-regular) var(--fs-3) / var(--lh-base) var(--font-ui);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: var(--c-pick);
+  color: var(--c-text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-text);
+  outline-offset: 2px;
+}
+
+input {
+  caret-color: var(--c-accent-solid);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line-strong) transparent;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --name-w: 104px;
+    --edge: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}

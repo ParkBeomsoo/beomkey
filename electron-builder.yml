@@ -1,0 +1,49 @@
+appId: app.beomkey
+productName: beomkey
+copyright: MIT License, beomkey contributors
+directories:
+  buildResources: build
+  output: release
+files:
+  - out/**
+  # 함께 든 .woff2 만 쓴다.
+  - "!out/**/*.woff"
+  - package.json
+extraResources:
+  - LICENSE
+  - THIRD-PARTY-LICENSES.md
+asar: true
+electronLanguages: [ko, en-US, en]
+publish: null
+
+# 설치한 실행 파일로 다른 코드를 돌리거나, 담긴 코드를 바꿔치지 못하게 막는다.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  enableCookieEncryption: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  grantFileProtocolExtraPrivileges: false
+
+win:
+  target: nsis
+  artifactName: beomkey-setup-${version}.${ext}
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  # 스스로 새로 받는 기능이 없어 차이 파일은 만들지 않는다.
+  differentialPackage: false
+
+mac:
+  category: public.app-category.business
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  artifactName: beomkey-${version}-${arch}.${ext}
+  # 애플 개발자 인증서 없이 만든다. 즉석 서명에는 강화 실행 환경을 함께 쓸 수 없다.
+  identity: "-"
+  hardenedRuntime: false
