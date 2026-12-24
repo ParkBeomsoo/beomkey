@@ -1,11 +1,12 @@
 import { type FormEvent, useState } from 'react';
-import { GENERATED_LENGTH, GENERATOR_DEFAULTS, type GeneratorOptions } from '../../../core/settings.ts';
+import { FOLDER_MAX, GENERATED_LENGTH, GENERATOR_DEFAULTS, type GeneratorOptions } from '../../../core/settings.ts';
 import type { ItemInput, ItemView } from '../../../shared/api.ts';
 import { Button } from '../components/Button.tsx';
 import { namedChoices, SelectField, TextField } from '../components/Field.tsx';
 import { Alert } from '../components/Notice.tsx';
 import { Plain } from '../components/Secret.tsx';
 import { useAsk, useVault } from '../hooks/useVault.ts';
+import { folderNames, sharedHolders } from './folders.ts';
 
 const KINDS: { name: 'lower' | 'upper' | 'digits' | 'symbols'; label: string }[] = [
   { name: 'lower', label: '소문자' },
@@ -59,12 +60,16 @@ interface Props {
 export function ItemEditor({ item, onDone, onCancel }: Props) {
   const { view, act } = useVault();
   const { busy, error, ask } = useAsk();
-  const [input, setInput] = useState<ItemInput>({ name: item?.name ?? '', url: item?.url ?? '', account: item?.account ?? '', password: '', memo: item?.memo ?? '' });
+  const [input, setInput] = useState<ItemInput>({ name: item?.name ?? '', url: item?.url ?? '', account: item?.account ?? '', password: '', memo: item?.memo ?? '', folder: item?.folder ?? '' });
   const [team, setTeam] = useState('');
   const [shown, setShown] = useState(false);
   const [making, setMaking] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [follow, setFollow] = useState(true);
   const teams = namedChoices(view.teams);
+  /** 새로 넣는 폴더의 비밀번호가 모두 함께 가진 권한. 나는 추가하면 관리하게 되므로 뺀다. */
+  const folder = input.folder.replace(/\s+/g, ' ').trim();
+  const shared = item || !folder ? [] : sharedHolders(view.items.filter((other) => other.folder === folder)).filter(({ who, level }) => level !== '' && who !== `m:${view.me?.id}`);
   const set = (part: Partial<ItemInput>): void => setInput((old) => ({ ...old, ...part }));
 
   const submit = (event: FormEvent): void => {
@@ -72,7 +77,11 @@ export function ItemEditor({ item, onDone, onCancel }: Props) {
     setChecked(true);
     if (!input.name.trim() || (!item && !input.password)) return;
     void ask(async () => {
-      if (!item) return onDone(await act('addItem', [{ ...input, team: teams.idOf(team) }], '저장했습니다.'));
+      if (!item) {
+        const id = await act('addItem', [{ ...input, team: teams.idOf(team) }], '저장했습니다.');
+        if (follow && shared.length > 0) await act('setAccess', [id, shared.map(({ who, level }) => ({ who, level }))]);
+        return onDone(id);
+      }
       await act('editItem', [item.id, input], '저장했습니다.');
       onDone(item.id);
     });
@@ -119,6 +128,21 @@ export function ItemEditor({ item, onDone, onCancel }: Props) {
           />
         )}
         <TextField id="item-url" label="주소" value={input.url} onText={(url) => set({ url })} />
+        <TextField id="item-folder" label="폴더" list="folder-names" maxLength={FOLDER_MAX} hint="같은 이름을 넣으면 한 폴더로 묶입니다. 비우면 폴더 없이 둡니다." value={input.folder} onText={(name) => set({ folder: name })} />
+        <datalist id="folder-names">
+          {folderNames(view.items).map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+        {shared.length > 0 && (
+          <div className="field">
+            <label className="tick">
+              <input type="checkbox" id="follow-folder" checked={follow} onChange={(event) => setFollow(event.target.checked)} />
+              '{folder}' 폴더와 같은 권한 주기
+            </label>
+            <p className="hint">이 폴더의 비밀번호가 모두 함께 가진 권한입니다: {shared.map(({ name, level }) => `${name} ${level}`).join(', ')}</p>
+          </div>
+        )}
         <div className="field">
           <label htmlFor="item-memo">메모</label>
           <textarea id="item-memo" className="input" value={input.memo} onChange={(event) => set({ memo: event.target.value })} />

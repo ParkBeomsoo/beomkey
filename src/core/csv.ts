@@ -2,12 +2,13 @@
 import { BeomkeyError } from './errors.ts';
 import type { ItemFields } from './items.ts';
 
-const COLUMNS: Record<keyof ItemFields, string[]> = {
+const COLUMNS: Record<keyof Required<ItemFields>, string[]> = {
   name: ['name', 'title', '이름', '제목', '서비스'],
   url: ['url', 'website', 'web site', 'login_uri', 'uri', '주소', '사이트'],
   account: ['username', 'login_username', 'user name', 'user', 'login', 'id', 'email', '아이디', '계정'],
   password: ['password', 'login_password', '비밀번호', '암호'],
   memo: ['note', 'notes', 'memo', 'comment', '메모', '비고'],
+  folder: ['folder', 'group', 'grouping', 'category', '폴더', '분류', '그룹'],
 };
 
 interface Row {
@@ -62,12 +63,13 @@ export function readImport(text: string): ImportPlan {
   const titles = (head?.cells ?? []).map((title) => title.trim().toLowerCase());
   const at = Object.fromEntries(
     Object.entries(COLUMNS).map(([field, names]) => [field, names.map((name) => titles.indexOf(name)).find((index) => index >= 0) ?? -1]),
-  ) as Record<keyof ItemFields, number>;
+  ) as Record<keyof Required<ItemFields>, number>;
   if (at.name < 0 || at.password < 0) throw new BeomkeyError('csvColumns');
   const plan: ImportPlan = { added: [], skipped: [] };
   for (const { line, cells } of rows) {
-    const value = (field: keyof ItemFields): string => unguard(cells[at[field]] ?? '');
-    const fields: ItemFields = { name: value('name').trim(), url: value('url').trim(), account: value('account').trim(), password: value('password'), memo: value('memo').trim() };
+    const value = (field: keyof Required<ItemFields>): string => unguard(cells[at[field]] ?? '');
+    const folder = value('folder').trim();
+    const fields: ItemFields = { name: value('name').trim(), url: value('url').trim(), account: value('account').trim(), password: value('password'), memo: value('memo').trim(), ...(folder ? { folder } : {}) };
     if (!fields.name) plan.skipped.push({ line, why: '이름이 비어 있습니다' });
     else if (!fields.password) plan.skipped.push({ line, why: '비밀번호가 비어 있습니다' });
     else plan.added.push(fields);
@@ -88,8 +90,8 @@ const unguard = (value: string): string => (value[0] === "'" && RISKY.has(value[
 const quote = (value: string): string => `"${guard(value).replaceAll('"', '""')}"`;
 
 export function writeCsv(rows: ItemFields[]): string {
-  const head = ['name', 'url', 'username', 'password', 'note'];
-  const lines = [head.map((cell) => `"${cell}"`), ...rows.map((row) => [row.name, row.url, row.account, row.password, row.memo].map(quote))];
+  const head = ['name', 'url', 'username', 'password', 'note', 'folder'];
+  const lines = [head.map((cell) => `"${cell}"`), ...rows.map((row) => [row.name, row.url, row.account, row.password, row.memo, row.folder ?? ''].map(quote))];
   // 앞의 표시(BOM)가 있어야 엑셀이 한글을 바르게 읽는다.
   return `\uFEFF${lines.map((cells) => cells.join(',')).join('\r\n')}\r\n`;
 }

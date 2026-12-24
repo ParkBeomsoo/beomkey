@@ -1,7 +1,7 @@
 /** 화면에 보일 모양을 만든다. 비밀번호는 여기 담지 않고, 관리자에게만 보일 것은 관리자일 때만 채운다. */
 import { ALL_TEAM, type Level, type Role, team as teamPrincipal } from '../core/changes.ts';
 import { must } from '../core/errors.ts';
-import { contentOf, rivals, trashedItems, visibleItems } from '../core/items.ts';
+import { contentOf, folderOf, rivals, trashedItems, visibleItems } from '../core/items.ts';
 import { readRequests } from '../core/members.ts';
 import { toHandOver } from '../core/offboard.ts';
 import { DEFAULT_TIMES } from '../core/settings.ts';
@@ -59,6 +59,7 @@ function itemView(vault: Vault, item: Item): ItemView | null {
     url: content.url,
     account: content.account,
     memo: content.memo,
+    folder: folderOf(content),
     team: holders.find((holder) => holder.kind === 'team')?.name ?? '',
     level: levelName(level),
     rotate: marks.length === 0 ? '' : marks.some((mark) => mark.why === 'left') ? '퇴사한 사람이 봤을 수 있습니다.' : '권한이 빠진 사람이 봤을 수 있습니다.',

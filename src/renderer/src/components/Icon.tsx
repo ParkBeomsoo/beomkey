@@ -1,4 +1,4 @@
-/** 선 그림. Lucide(ISC)의 모양을 모서리가 각지게 다듬은 것이다. */
+/** 선 그림. Lucide(ISC)의 모양이다. */
 const SHAPES = {
   key: (
     <>
@@ -138,6 +138,8 @@ const SHAPES = {
       <path d="M14 2v6h6" />
     </>
   ),
+  folder: <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />,
+  chevron: <path d="m6 9 6 6 6-6" />,
 } as const;
 
 export type IconName = keyof typeof SHAPES;

@@ -10,6 +10,9 @@ export const PASSWORD_MIN = 8;
 /** 모두가 들어 있는, 지울 수 없는 팀 */
 export const ALL_TEAM_NAME = '전 직원';
 
+/** 폴더 이름의 최대 글자 수 */
+export const FOLDER_MAX = 40;
+
 /** 핸드폰의 패스키 안에 들어가는 64바이트 = 자리 표시 16 + 비밀 48 */
 export const PHONE_SLOT_BYTES = 16;
 export const PHONE_SECRET_BYTES = 48;

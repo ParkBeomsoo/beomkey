@@ -1,43 +1,54 @@
 /* 색·글꼴·간격은 여기에만 적고 다른 곳에서는 이 이름으로만 쓴다. */
 :root {
-  /* 바탕은 차가운 기운의 옅은 종이색, 흰색은 적는 칸(목록·내용 칸·입력칸)이 맡는다 */
-  --c-bg: #f6fbfa;
+  /* 바탕은 차가운 옅은 회색, 흰색은 적는 칸(내용 칸·입력칸·고른 줄)이 맡는다 */
+  --c-bg: #f3f4f7;
   --c-surface: #ffffff;
-  --c-surface-2: #eef3f1;
-  --c-text: #161c1a;
-  --c-text-2: #565d5a;
-  --c-line-control: #848b88;
-  --c-line-strong: #babfbd;
+  --c-surface-2: #eff1f5;
+  --c-text: #1a1e29;
+  --c-text-2: #5a6172;
+  --c-line-control: #8f96a6;
+  --c-line-strong: #cdd2dc;
 
-  /* 초록 글자는 누를 수 있는 것에만 쓴다 */
-  --c-accent-solid: #008660;
-  --c-accent-text: #006548;
-  --c-accent-line: #99e8c5;
-  --c-accent-soft: #d8f9e9;
+  /* 먹색 하나로 메뉴와 지금 할 일(채운 단추)을 그린다 */
+  --c-accent-solid: #232838;
+  --c-accent-text: #11141d;
   --c-on-accent: #ffffff;
-  /* 초록 면의 무게는 세 단계: 칸 이름(head) < 지금 고른 것(pick) < 지금 할 일(채운 단추 하나) */
-  --c-head: color-mix(in oklab, var(--c-accent-soft) 62%, var(--c-surface-2));
-  --c-pick: color-mix(in oklab, var(--c-accent-line) 62%, var(--c-surface));
-  /* 안쪽 선은 회색이 아니라 같은 잉크를 옅게 찍은 색 */
-  --c-line: color-mix(in oklab, var(--c-accent-solid) 40%, var(--c-surface));
-  --c-line-btn: color-mix(in oklab, var(--c-accent-solid) 64%, var(--c-surface));
+  /* 놋쇠색은 열쇠에 얽힌 것에만: 권한 표시, 지금 있는 메뉴, 로고 */
+  --c-brass: #b5852a;
+  --c-brass-text: #85590a;
+  --c-brass-soft: #fbf5e4;
+  --c-brass-on-ink: #dcb768;
+  --c-accent-line: #e3cf9e;
+  --c-accent-soft: var(--c-brass-soft);
+  /* 회색 면의 무게는 두 단계: 올려 본 것(head) < 지금 고른 것(pick) */
+  --c-head: #f0f2f6;
+  --c-pick: #e3e7f0;
+  --c-line: #e3e6ec;
+  --c-line-btn: #c3c8d3;
+  /* 먹색 메뉴 위의 글자와 면 */
+  --c-ink-text: #e8eaf1;
+  --c-ink-text-2: #9ea5b8;
+  --c-ink-wash: rgb(255 255 255 / 0.07);
+  --c-ink-pick: rgb(255 255 255 / 0.13);
+  --c-ink-line: rgb(255 255 255 / 0.22);
 
-  --c-danger-solid: #ca3732;
-  --c-danger-text: #a00e14;
-  --c-danger-soft: #ffebe8;
-  --c-danger-line: color-mix(in oklab, var(--c-danger-solid) 64%, var(--c-surface));
-  --c-shade: rgb(22 28 26 / 0.42);
+  --c-danger-solid: #c4352f;
+  --c-danger-text: #a3161a;
+  --c-danger-soft: #fdeceb;
+  --c-danger-line: color-mix(in oklab, var(--c-danger-solid) 56%, var(--c-surface));
+  --c-shade: rgb(18 22 32 / 0.48);
 
-  /* 제목 명조 하나, 나머지 고딕 하나, 비밀번호 고정폭 하나 */
-  --font-display: 'Hahmlet', 'Nanum Myeongjo', AppleMyungjo, Batang, serif;
+  /* 글은 고딕 하나, 비밀번호와 아이디는 고정폭 하나. 명조는 로고에만 남긴다 */
   --font-ui: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --font-display: var(--font-ui);
+  --font-brand: 'Hahmlet', 'Nanum Myeongjo', AppleMyungjo, Batang, serif;
   --font-mono: 'D2Coding', Consolas, Menlo, monospace;
   --fs-2: 13px;
-  --fs-3: 15px;
-  --fs-5: 18px;
-  --fs-6: 22px;
-  --fs-7: 28px;
-  --fs-8: 36px;
+  --fs-3: 14px;
+  --fs-5: 16px;
+  --fs-6: 19px;
+  --fs-7: 22px;
+  --fs-8: 26px;
   --fw-regular: 400;
   --fw-medium: 500;
 
@@ -50,12 +61,21 @@
   --s-10: 40px;
   --s-16: 64px;
 
-  /* 선은 두 가지뿐: 바깥 굵은 선, 안쪽 보통 선 */
-  --rule-out: 3px solid var(--c-accent-solid);
+  /* 선은 두 가지뿐: 떠 있는 것의 바깥 선, 안쪽 가는 선 */
+  --rule-out: 1px solid var(--c-line-strong);
   --rule-in: 1px solid var(--c-line);
 
-  --control-h: 44px;
-  --name-w: 164px;
+  /* 모서리는 세 단계: 단추와 입력칸 < 묶음 < 떠 있는 창 */
+  --r-1: 7px;
+  --r-2: 10px;
+  --r-3: 14px;
+  --shadow-1: 0 1px 2px rgb(18 22 32 / 0.08);
+  --shadow-2: 0 18px 44px -12px rgb(18 22 32 / 0.3), 0 2px 8px rgb(18 22 32 / 0.08);
+
+  /* 왼쪽 메뉴의 너비. 창이 넓거나 좁으면 app.css 가 바꾼다 */
+  --side: 196px;
+  --control-h: 40px;
+  --name-w: 148px;
   --edge: 28px;
   --dur: 150ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -85,14 +105,9 @@
   --s-1: 4px;
   --s-2: 8px;
   --s-12: 48px;
-  --r-1: 0px;
-  --r-2: 0px;
-  --r-3: 0px;
   --r-full: 999px;
-  --shadow-1: none;
-  --shadow-2: 0 6px 16px -4px rgba(22,28,26,0.14);
   --wash: rgba(0,0,0,.07);
-  --row-h: 56px;
+  --row-h: 54px;
 
   /* 시안의 부품 묶음이 읽는 이름. 위 색을 가리키기만 한다 */
   --background: var(--c-bg);
@@ -167,7 +182,7 @@ h3 {
   font-family: var(--font-display);
   font-weight: var(--fw-bold);
   line-height: 1.35;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -181,7 +196,7 @@ h3 {
 }
 
 :focus-visible {
-  outline: 3px solid var(--c-text);
+  outline: 2px solid var(--c-text);
   outline-offset: 2px;
 }
 

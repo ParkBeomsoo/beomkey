@@ -20,7 +20,7 @@ export function SideNav({ page, onPage }: { page: PageName; onPage: (page: PageN
   const isAdmin = view.me?.role === '관리자';
   const waiting = view.requests.length;
   return (
-    <div className="side">
+    <div className="side on-ink">
       <Logo />
       <nav aria-label="이동 메뉴">
         <ul className="menu">

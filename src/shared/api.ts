@@ -38,6 +38,8 @@ export interface ItemView {
   url: string;
   account: string;
   memo: string;
+  /** 묶어 보는 폴더. 없으면 빈칸 */
+  folder: string;
   /** 목록에 보일 대표 팀. 없으면 빈칸 */
   team: string;
   level: LevelName;
@@ -143,6 +145,14 @@ export interface ItemInput {
   account: string;
   password: string;
   memo: string;
+  folder: string;
+}
+
+/** 폴더에 든 것들을 한꺼번에 바꾼 결과 */
+export interface FolderResultView {
+  changed: number;
+  /** 권한이 모자라 그대로 둔 개수 */
+  skipped: number;
 }
 
 export interface FoundView {
@@ -223,6 +233,10 @@ export interface Api {
   eraseItem(id: string): void;
   pickVersion(id: string, version: string): void;
   setAccess(id: string, changes: { who: string; level: LevelName | '' }[]): void;
+  /** 폴더 이름을 바꾼다. 빈 이름이면 폴더를 풀어 안의 것들을 폴더 없이 둔다. */
+  renameFolder(from: string, to: string): FolderResultView;
+  /** 폴더에 든 것 가운데 내가 관리하는 것 모두에 같은 권한을 준다. */
+  setFolderAccess(folder: string, changes: { who: string; level: LevelName | '' }[]): FolderResultView;
   generate(options: GeneratorOptions): string;
 
   invite(input: { name: string; team: string; role: RoleName }): IssuedKeyView;

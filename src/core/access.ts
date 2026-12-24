@@ -2,7 +2,8 @@
 import type { Fresh, Level, Principal } from './changes.ts';
 import { identityFrom, newKey } from './crypto.ts';
 import { must } from './errors.ts';
-import { type Item, levelOf, liveItems, type Member, reachableBy } from './state.ts';
+import { contentOf, type FolderResult, folderOf, visibleItems } from './items.ts';
+import { isPresent, type Item, levelOf, liveItems, type Member, reachableBy } from './state.ts';
 import type { Vault } from './vault.ts';
 
 /** 비밀번호 하나를 새 열쇠로 다시 암호화한다. 내용을 열 수 없으면 null */
@@ -52,6 +53,29 @@ export function setAccess(vault: Vault, itemId: string, set: Record<Principal, L
     set,
     ...(loses && levelOf(vault.state, vault.me.id, item) === 3 ? { fresh: { items: freshItems(vault, [item]) } } : {}),
   });
+}
+
+/**
+ * 폴더에 든 비밀번호 모두에 같은 권한을 준다(0 이면 뺀다). 폴더는 묶어 보는 이름일 뿐이라
+ * 권한은 비밀번호마다 따로 바뀌고, 내가 관리하는 것만 바뀐다. 나중에 폴더에 넣는 것에는 따로 줘야 한다.
+ */
+export function setFolderAccess(vault: Vault, folder: string, set: Record<Principal, Level | 0>): FolderResult {
+  const result: FolderResult = { changed: 0, skipped: 0 };
+  for (const item of visibleItems(vault)) {
+    const content = contentOf(vault, item);
+    if (!content || folderOf(content) !== folder) continue;
+    const wanted = Object.fromEntries(Object.entries(set).filter(([who, level]) => (item.holders[who as Principal] ?? 0) !== level)) as Record<Principal, Level | 0>;
+    if (Object.keys(wanted).length === 0) continue;
+    const after = { ...item.holders, ...wanted };
+    // 관리하는 사람이 한 명도 남지 않게 되는 것은 건너뛴다.
+    const managed = Object.entries(after).some(([who, level]) => level === 3 && who.startsWith('m:') && isPresent(vault.state.members.get(who.slice(2))));
+    if (levelOf(vault.state, vault.me.id, item) < 3 || !managed) result.skipped += 1;
+    else {
+      setAccess(vault, item.id, wanted);
+      result.changed += 1;
+    }
+  }
+  return result;
 }
 
 /**

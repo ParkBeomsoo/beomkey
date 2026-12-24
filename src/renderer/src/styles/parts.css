@@ -30,8 +30,8 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ── 단추: 화면마다 할 일 하나만 채우고 나머지는 테두리만 있다 ── */
@@ -42,8 +42,9 @@
   justify-content: center;
   gap: 8px;
   height: var(--control-h);
-  padding-inline: 18px;
+  padding-inline: 16px;
   border: 1px solid var(--c-accent-solid);
+  border-radius: var(--r-1);
   background: var(--c-accent-solid);
   color: var(--c-on-accent);
   font: var(--fw-medium) var(--fs-3) / 1 var(--font-ui);
@@ -66,21 +67,23 @@
 .btn[data-variant='outline'] {
   background: var(--c-surface);
   border-color: var(--c-line-btn);
-  color: var(--c-accent-text);
+  color: var(--c-text);
 }
 
 .btn[data-variant='outline']:hover {
   background: var(--c-head);
+  border-color: var(--c-line-control);
 }
 
 .btn[data-variant='ghost'] {
   background: none;
   border-color: transparent;
-  color: var(--c-accent-text);
+  color: var(--c-text-2);
 }
 
 .btn[data-variant='ghost']:hover {
-  background: var(--c-head);
+  background: var(--c-pick);
+  color: var(--c-text);
 }
 
 .btn[data-variant='danger'] {
@@ -94,13 +97,20 @@
 }
 
 .btn[data-size='sm'] {
-  height: 36px;
-  padding-inline: 12px;
+  height: 32px;
+  padding-inline: 10px;
   gap: 6px;
+  font-size: var(--fs-2);
+}
+
+.btn[data-size='sm'] .ic {
+  width: 16px;
+  height: 16px;
 }
 
 .btn[data-size='lg'] {
-  height: 56px;
+  height: 48px;
+  padding-inline: 20px;
   font-size: var(--fs-5);
 }
 
@@ -125,7 +135,7 @@
   height: var(--control-h);
   padding-inline: 12px;
   border: 1px solid var(--c-line-control);
-  border-radius: 0;
+  border-radius: var(--r-1);
   background-color: var(--c-surface);
   color: var(--c-text);
   font: var(--fw-regular) var(--fs-3) / 1.4 var(--font-ui);
@@ -138,7 +148,14 @@
 
 .input:hover:not(:disabled),
 .select:hover:not(:disabled) {
-  border-color: var(--c-accent-solid);
+  border-color: var(--c-text);
+}
+
+.input:focus-visible,
+.select:focus-visible {
+  outline: none;
+  border-color: var(--c-text);
+  box-shadow: 0 0 0 3px rgb(35 40 56 / 0.16);
 }
 
 .input.code {
@@ -170,11 +187,11 @@ textarea.input {
 
 .select {
   appearance: none;
-  padding-right: 36px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23565d5a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6172' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
-  background-size: 18px;
+  background-size: 16px;
   cursor: pointer;
 }
 
@@ -194,6 +211,14 @@ textarea.input {
 
 .field > label {
   font-weight: var(--fw-medium);
+  font-size: var(--fs-2);
+  color: var(--c-text-2);
+}
+
+.field > label.tick {
+  font-weight: var(--fw-regular);
+  font-size: var(--fs-3);
+  color: var(--c-text);
 }
 
 .field > .hint {
@@ -208,7 +233,8 @@ textarea.input {
 
 .field[data-invalid] > :is(.input, .select),
 .field[data-invalid] > .with-button > .input {
-  border: 2px solid var(--c-danger-solid);
+  border-color: var(--c-danger-solid);
+  box-shadow: 0 0 0 1px var(--c-danger-solid);
 }
 
 .with-button {
@@ -227,8 +253,8 @@ textarea.input {
 
 .tick > input {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   accent-color: var(--c-accent-solid);
 }
@@ -247,16 +273,15 @@ textarea.input {
 .form-name {
   display: flex;
   align-items: center;
-  padding: 10px 12px;
-  background: var(--c-head);
+  padding: 10px 12px 10px 0;
   color: var(--c-text-2);
-  font-weight: var(--fw-medium);
+  font-size: var(--fs-2);
   line-height: 1.45;
 }
 
 .form-name[data-tone='danger'] {
-  background: var(--c-danger-soft);
   color: var(--c-danger-text);
+  font-weight: var(--fw-medium);
 }
 
 .form-value {
@@ -265,8 +290,8 @@ textarea.input {
   align-items: center;
   gap: 8px 16px;
   min-width: 0;
-  min-height: 56px;
-  padding: 10px 0 10px 16px;
+  min-height: 48px;
+  padding: 8px 0;
 }
 
 .form-value > .grow {
@@ -279,9 +304,10 @@ textarea.input {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 24px;
+  height: 22px;
   padding-inline: 8px;
-  background: var(--c-head);
+  border-radius: var(--r-full);
+  background: var(--c-pick);
   color: var(--c-text);
   font: var(--fw-medium) var(--fs-2) / 1 var(--font-ui);
   white-space: nowrap;
@@ -297,30 +323,34 @@ textarea.input {
   height: 14px;
 }
 
-/* 권한: 열쇠 이 하나 + 글. 길이가 권한이다 (보기 1, 수정 2, 관리 3) */
+/* 권한: 열쇠 이 하나 + 글. 길이가 권한이다 (보기 1, 수정 2, 관리 3). 놋쇠색은 여기에만 쓴다 */
 .perm {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  color: var(--c-text-2);
+  font-size: var(--fs-2);
   white-space: nowrap;
 }
 
 .perm i {
   position: relative;
   flex: none;
-  width: 21px;
-  height: 16px;
-  border-left: 3px solid currentColor;
-  color: var(--c-line-btn);
+  width: 17px;
+  height: 12px;
+  border-left: 2px solid currentColor;
+  border-radius: 1px;
+  color: var(--c-brass);
 }
 
 .perm i::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 4px;
-  height: 8px;
-  width: calc(6px * var(--n));
+  top: 3px;
+  height: 6px;
+  width: calc(5px * var(--n));
+  border-radius: 0 2px 2px 0;
   background: currentColor;
 }
 
@@ -351,8 +381,9 @@ textarea.input {
 }
 
 .cover i {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   background: var(--c-text);
 }
 
@@ -362,7 +393,7 @@ textarea.input {
   white-space: nowrap;
 }
 
-/* 보이는 비밀번호: 한 글자에 한 칸, 숫자 칸만 옥색 */
+/* 보이는 비밀번호: 한 글자에 한 칸, 숫자 칸만 옅은 놋쇠색이라 0과 O, 1과 l 을 가린다 */
 .pw {
   display: flex;
   flex-wrap: wrap;
@@ -379,13 +410,22 @@ textarea.input {
   max-width: 26px;
   height: 40px;
   margin-left: -1px;
-  border: 1px solid var(--c-line-control);
+  border: 1px solid var(--c-line-strong);
   background: var(--c-surface);
-  font: normal var(--fw-regular) var(--fs-5) / 1 var(--font-mono);
+  font: normal var(--fw-regular) 18px / 1 var(--font-mono);
+}
+
+.pw i:first-child {
+  border-radius: var(--r-1) 0 0 var(--r-1);
+}
+
+.pw i:last-child {
+  border-radius: 0 var(--r-1) var(--r-1) 0;
 }
 
 .pw i.n {
-  background: var(--c-head);
+  background: var(--c-brass-soft);
+  color: var(--c-brass-text);
 }
 
 /* ── 알림 ── */
@@ -393,8 +433,9 @@ textarea.input {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   border: 1px solid var(--c-danger-line);
+  border-radius: var(--r-1);
   background: var(--c-danger-soft);
   color: var(--c-danger-text);
 }
@@ -406,25 +447,31 @@ textarea.input {
   font-weight: var(--fw-medium);
 }
 
+/* 내용도 단추도 가리지 않게, 먹색 메뉴의 빈자리(열린 파일 바로 위)에 뜬다 */
 .toast {
   position: fixed;
   z-index: 10;
-  left: 50%;
-  bottom: 24px;
+  left: 12px;
+  bottom: 188px;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: min(560px, calc(100vw - 32px));
-  padding: 14px 20px;
-  border: var(--rule-out);
+  align-items: flex-start;
+  gap: 8px;
+  width: calc(var(--side, 196px) - 24px);
+  padding: 10px 12px;
+  border-radius: var(--r-2);
   background: var(--c-surface);
+  box-shadow: var(--shadow-2);
+  color: var(--c-text);
+  font-size: var(--fs-2);
   font-weight: var(--fw-medium);
-  transform: translateX(-50%);
+  line-height: 1.5;
   animation: rise var(--dur) var(--ease);
 }
 
 .toast .ic {
-  color: var(--c-accent-solid);
+  width: 16px;
+  height: 20px;
+  color: var(--c-brass);
 }
 
 @keyframes rise {
@@ -440,8 +487,10 @@ textarea.input {
   max-width: none;
   max-height: calc(100dvh - 48px);
   padding: 0;
-  border: var(--rule-out);
+  border: 0;
+  border-radius: var(--r-3);
   background: var(--c-surface);
+  box-shadow: var(--shadow-2);
   color: inherit;
   overflow: visible;
 }
@@ -469,8 +518,12 @@ textarea.input {
 }
 
 .dialog header > p {
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--c-text-2);
+}
+
+.dialog h3 {
+  font-size: var(--fs-3);
 }
 
 .dialog .body {
@@ -498,7 +551,7 @@ textarea.input {
 }
 
 .wm text {
-  font: 700 60px var(--font-display);
+  font: 700 60px var(--font-brand);
   letter-spacing: -0.01em;
 }
 
@@ -515,12 +568,31 @@ textarea.input {
   stroke-width: 4;
 }
 
+/* 먹색 바탕 위의 로고: 놋쇠색 칸과 흰 글자 */
+.on-ink .wm rect.ink {
+  fill: var(--c-brass-on-ink);
+}
+
+.on-ink .wm text.paper {
+  fill: var(--c-accent-solid);
+}
+
+.on-ink .wm rect.paper {
+  fill: none;
+  stroke: var(--c-brass-on-ink);
+}
+
+.on-ink .wm text.ink {
+  fill: var(--c-ink-text);
+}
+
 /* 열린 파일의 표시 */
 .sym {
   display: block;
   flex: none;
   width: 24px;
   height: 24px;
+  border-radius: 5px;
   shape-rendering: crispEdges;
 }
 
@@ -529,7 +601,7 @@ textarea.input {
 }
 
 .sym .tint {
-  fill: var(--c-accent-line);
+  fill: var(--c-brass-on-ink);
 }
 
 .sym .paper {
@@ -537,20 +609,23 @@ textarea.input {
 }
 
 .sym .bit {
-  fill: var(--c-accent-text);
+  fill: var(--c-accent-solid);
 }
 
 @media (max-width: 700px) {
   .btn[data-size='sm'] {
-    height: 44px;
+    height: 40px;
   }
 
-  .form-name {
-    padding-inline: 10px 8px;
-  }
-
-  .form-value {
-    padding-left: 12px;
+  /* 메뉴가 위로 올라간 좁은 창에서는 아래 가운데에 뜬다 */
+  .toast {
+    left: 50%;
+    bottom: 12px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    transform: translateX(-50%);
+    background: var(--c-accent-solid);
+    color: var(--c-on-accent);
   }
 
   .dialog header,

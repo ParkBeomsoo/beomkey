@@ -134,6 +134,11 @@ export function ItemDetail({ item, onBack, onEdit }: { item: ItemView; onBack: (
           <Line name="주소">
             <span className={item.url ? 'grow' : 'grow muted'}>{item.url || '없음'}</span>
           </Line>
+          {item.folder && (
+            <Line name="폴더">
+              <span className="grow">{item.folder}</span>
+            </Line>
+          )}
           {item.memo && (
             <Line name="메모">
               <span className="grow memo">{item.memo}</span>

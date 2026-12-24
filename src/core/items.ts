@@ -3,6 +3,7 @@ import { type Level, type Principal, person, team as teamPrincipal } from './cha
 import { newId, newKey } from './crypto.ts';
 import { BeomkeyError, must } from './errors.ts';
 import { type Item, levelOf, liveItems, type Version } from './state.ts';
+import { FOLDER_MAX } from './settings.ts';
 import type { Vault } from './vault.ts';
 
 export interface PastPassword {
@@ -20,10 +21,25 @@ export interface Content {
   /** 지금 비밀번호로 바꾼 때 */
   changedAt: number;
   past: PastPassword[];
+  /** 묶어 볼 폴더. 이름·아이디와 함께 암호화되어 파일에서는 보이지 않는다. 없으면 폴더에 넣지 않은 것 */
+  folder?: string;
 }
 
-/** 사용자가 적는 칸 */
-export type ItemFields = Pick<Content, 'name' | 'url' | 'account' | 'password' | 'memo'>;
+/** 사용자가 적는 칸. 폴더를 적지 않으면(undefined) 고칠 때 지금 폴더를 그대로 둔다. */
+export type ItemFields = Pick<Content, 'name' | 'url' | 'account' | 'password' | 'memo' | 'folder'>;
+
+/** 폴더 이름: 앞뒤와 겹친 빈칸을 정리한다. */
+export const cleanFolder = (name: string): string => [...name.replace(/\s+/g, ' ').trim()].slice(0, FOLDER_MAX).join('');
+
+export const folderOf = (content: Content): string => content.folder ?? '';
+
+/** 폴더가 없으면 칸 자체를 두지 않아, 예전에 만든 내용과 모양이 같다. */
+function inFolder(content: Content, folder: string): Content {
+  const out = { ...content };
+  if (folder) out.folder = folder;
+  else Reflect.deleteProperty(out, 'folder');
+  return out;
+}
 
 export const latest = (item: Item): Version | undefined => [...item.versions.values()].sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1))[0];
 
@@ -50,7 +66,9 @@ export const trashedItems = (vault: Vault): Item[] =>
     .sort((a, b) => (b.trashed?.at ?? 0) - (a.trashed?.at ?? 0));
 
 function clean(fields: ItemFields): ItemFields {
-  const out = { ...fields, name: fields.name.trim(), url: fields.url.trim(), account: fields.account.trim(), memo: fields.memo.trim() };
+  const { folder, ...rest } = fields;
+  const out: ItemFields = { ...rest, name: fields.name.trim(), url: fields.url.trim(), account: fields.account.trim(), memo: fields.memo.trim() };
+  if (folder !== undefined) out.folder = cleanFolder(folder);
   if (!out.name) throw new BeomkeyError('needName');
   return out;
 }
@@ -63,7 +81,7 @@ export function addItem(vault: Vault, fields: ItemFields, teamId: string | null)
   const key = newKey();
   const holders: Record<Principal, Level> = { [person(vault.me.id)]: 3 };
   if (teamId) holders[teamPrincipal(teamId)] = 1;
-  const content: Content = { ...kept, changedAt: vault.now(), past: [] };
+  const content = inFolder({ ...kept, changedAt: vault.now(), past: [] }, kept.folder ?? '');
   vault.change<'item.create'>({ do: 'item.create', item: id, key: vault.hold(key), blob: vault.sealItem(id, key, content), holders });
   return id;
 }
@@ -90,14 +108,44 @@ export function editItem(vault: Vault, id: string, fields: ItemFields): void {
   put(
     vault,
     item,
-    {
-      ...kept,
-      password: changed ? kept.password : content.password,
-      changedAt: changed ? now : content.changedAt,
-      past: changed ? [{ password: content.password, from: content.changedAt, until: now }, ...content.past] : content.past,
-    },
+    inFolder(
+      {
+        ...kept,
+        password: changed ? kept.password : content.password,
+        changedAt: changed ? now : content.changedAt,
+        past: changed ? [{ password: content.password, from: content.changedAt, until: now }, ...content.past] : content.past,
+      },
+      kept.folder ?? folderOf(content),
+    ),
     changed,
   );
+}
+
+export interface FolderResult {
+  /** 바꾼 개수 */
+  changed: number;
+  /** 권한이 모자라 그대로 둔 개수 */
+  skipped: number;
+}
+
+/**
+ * 폴더 이름을 바꾸거나(to), 빈칸을 주면 폴더를 풀어 안의 것들을 폴더 없이 둔다.
+ * 폴더는 비밀번호마다 적힌 이름이라, 내가 고칠 수 있는(수정 이상) 것만 바뀐다.
+ */
+export function renameFolder(vault: Vault, from: string, to: string): FolderResult {
+  const next = cleanFolder(to);
+  const result: FolderResult = { changed: 0, skipped: 0 };
+  if (!from || next === from) return result;
+  for (const item of visibleItems(vault)) {
+    const content = contentOf(vault, item);
+    if (!content || folderOf(content) !== from) continue;
+    if (levelOf(vault.state, vault.me.id, item) < 2) result.skipped += 1;
+    else {
+      put(vault, item, inFolder(content, next), false);
+      result.changed += 1;
+    }
+  }
+  return result;
 }
 
 export interface Rival {

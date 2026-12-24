@@ -1,5 +1,5 @@
 /** 화면이 부르는 요청 하나하나를 알맞은 처리로 잇는다. 권한은 여기와 규칙(rules.ts) 두 곳에서 본다. */
-import { setAccess } from '../core/access.ts';
+import { setAccess, setFolderAccess } from '../core/access.ts';
 import type { Level, Role } from '../core/changes.ts';
 import { type Finding, isTooWeak, runCheck } from '../core/check.ts';
 import { decodeFile } from '../core/container.ts';
@@ -7,7 +7,7 @@ import { type ImportPlan, readImport, writeCsv } from '../core/csv.ts';
 import { fromUtf8, utf8 } from '../core/encoding.ts';
 import { BeomkeyError, must } from '../core/errors.ts';
 import { generatePassword } from '../core/generator.ts';
-import { addItem, contentOf, editItem, eraseItem, type ItemFields, pickVersion, readable, restoreItem, trashItem, visibleItems } from '../core/items.ts';
+import { addItem, contentOf, editItem, eraseItem, type ItemFields, pickVersion, readable, renameFolder, restoreItem, trashItem, visibleItems } from '../core/items.ts';
 import { isLongEnough } from '../core/login.ts';
 import {
   approve,
@@ -198,6 +198,9 @@ export function createApi(ports: Ports): { session: Session; api: Handlers; call
     pickVersion: (id, version) => edit((vault) => pickVersion(vault, id, version)),
     setAccess: (id, changes) =>
       edit((vault) => setAccess(vault, id, Object.fromEntries(changes.map(({ who, level }) => [who, levelFrom(level)])))),
+    renameFolder: (from, to) => edit((vault) => renameFolder(vault, from, to)),
+    setFolderAccess: (folder, changes) =>
+      edit((vault) => setFolderAccess(vault, folder, Object.fromEntries(changes.map(({ who, level }) => [who, levelFrom(level)])))),
     generate: (options) => generatePassword(options),
 
     /* ── 구성원 ── */
@@ -350,4 +353,4 @@ export function createApi(ports: Ports): { session: Session; api: Handlers; call
   return { session, api, call };
 }
 
-const fieldsOf = ({ name, url, account, password, memo }: ItemFields): ItemFields => ({ name, url, account, password, memo });
+const fieldsOf = ({ name, url, account, password, memo, folder }: ItemFields): ItemFields => ({ name, url, account, password, memo, ...(typeof folder === 'string' ? { folder } : {}) });

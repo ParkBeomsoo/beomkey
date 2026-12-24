@@ -24,7 +24,9 @@ ol {
   padding: 0;
   list-style: none;
   counter-reset: step;
+  overflow: hidden;
   border: var(--rule-out);
+  border-radius: var(--r-2);
   background: var(--c-surface);
 }
 
@@ -59,6 +61,7 @@ li b {
   margin-bottom: var(--s-4);
   padding: var(--s-3) var(--s-4);
   border: 1px solid var(--c-danger-line);
+  border-radius: var(--r-1);
   background: var(--c-danger-soft);
   color: var(--c-danger-text);
 }
